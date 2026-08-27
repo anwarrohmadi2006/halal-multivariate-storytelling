@@ -32,6 +32,16 @@ const translations = {
     clusterLabel: (id) => `Cluster ${id}`,
     clusterSize: (n) => `N = ${n} products`,
     clusterTopIng: 'Most Frequent Composition',
+    clusterNames: {
+      1: "Savory Seasonings, Instant Soups, & Meaty Processed Foods",
+      2: "Snacks, Preserved Vegetables, & Grain Products",
+      3: "Natural Fruit Juices, Smoothies, & Organic Baby Food",
+      4: "Wheat Flour Products & Fortified Cereals",
+      5: "Fruit Sauces, Fruit Preserves, & Fruit Sweeteners",
+      6: "Fresh Beef & Pure Beef Products",
+      7: "Raw Agricultural Commodities & Natural Beverages",
+      8: "Confectionery, Sweet Breads, & Dairy/Chocolate"
+    },
     // Methodology panel
     methodTitle: 'Research Methodology',
     methodSubtitle: 'Halal Industry Science',
@@ -198,6 +208,13 @@ function t(key, ...args) {
   const val = translations[currentLang][key];
   if (typeof val === 'function') return val(...args);
   return val || translations.en[key] || key;
+}
+
+function getClusterName(c) {
+  if (translations[currentLang] && translations[currentLang].clusterNames && translations[currentLang].clusterNames[c.id]) {
+    return translations[currentLang].clusterNames[c.id];
+  }
+  return c.name;
 }
 
 function applyLanguage() {
@@ -394,7 +411,7 @@ function populateClusterDropdown() {
   dbData.clusters.forEach(c => {
     const opt = document.createElement('option');
     opt.value = String(c.id);
-    opt.textContent = t('clusterDropdown', c.id, c.name);
+    opt.textContent = t('clusterDropdown', c.id, getClusterName(c));
     select.appendChild(opt);
   });
 }
@@ -443,7 +460,7 @@ function renderClusterCards() {
         <span class="cluster-id-badge" style="background: ${clusterColors[c.id-1]}22; color: ${clusterColors[c.id-1]};">${t('clusterLabel', c.id)}</span>
         <span class="cluster-size-badge">${t('clusterSize', c.size)}</span>
       </div>
-      <h3 class="cluster-name">${c.name}</h3>
+      <h3 class="cluster-name">${getClusterName(c)}</h3>
       
       <div class="halal-rates-container">
         <div class="rate-row">
@@ -499,7 +516,7 @@ function initUMAPChart() {
     const clusterIdx = idx + 1;
     const clusterProducts = dbData.products.filter(p => p.c === clusterIdx);
     return {
-      label: `${t('clusterLabel', clusterIdx)}: ${dbData.clusters[idx].name}`,
+      label: `${t('clusterLabel', clusterIdx)}: ${getClusterName(dbData.clusters[idx])}`,
       data: clusterProducts.map(p => ({
         x: p.u1,
         y: p.u2,
@@ -566,7 +583,7 @@ function initUMAPChart() {
     item.style.cursor = 'pointer';
     item.innerHTML = `
       <span class="legend-dot" style="background: ${clusterColors[idx]};"></span>
-      <span>K${c.id}: ${c.name}</span>
+      <span>K${c.id}: ${getClusterName(c)}</span>
     `;
     item.onclick = () => {
       // Toggle visibility in Chart.js
@@ -681,7 +698,7 @@ function showProductDetail(p) {
   
   // Render Cluster info
   const clusterInfo = dbData.clusters.find(c => c.id === p.c);
-  const clusterName = clusterInfo ? clusterInfo.name : t('detUnknown');
+  const clusterName = clusterInfo ? getClusterName(clusterInfo) : t('detUnknown');
   document.getElementById('det-cluster').textContent = t('detClusterText', p.c, clusterName);
   
   // Render Ingredients with parenthetical parser
@@ -809,6 +826,7 @@ function populateDatabaseTable() {
     const row = document.createElement('tr');
     
     const clusterInfo = dbData.clusters.find(c => c.id === p.c);
+    const clusterRawName = clusterInfo ? getClusterName(clusterInfo) : '';
     
     // Shorten ingredients list for table preview
     let shortIngredients = p.i;
@@ -817,9 +835,9 @@ function populateDatabaseTable() {
     }
     
     // Issue #11: Conditional ellipsis (only append ... if name is actually truncated)
-    const clusterShortName = clusterInfo.name.length > 25
-      ? clusterInfo.name.substring(0, 25) + '...'
-      : clusterInfo.name;
+    const clusterShortName = clusterRawName.length > 25
+      ? clusterRawName.substring(0, 25) + '...'
+      : clusterRawName;
 
     // Issue #3: NOCERTIFICAT badge in table should use 'nocert' class
     const rowCertClass = (p.s === 'New' || p.s === 'Renew') ? 'halal'
