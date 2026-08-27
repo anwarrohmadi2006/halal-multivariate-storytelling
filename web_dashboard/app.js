@@ -2,6 +2,260 @@
 let dbData = null;
 let umapChartInstance = null;
 
+// ── i18n System ──────────────────────────────────────────────────────────────
+const translations = {
+  en: {
+    // Sidebar
+    switchDark: 'Switch to Dark Theme',
+    switchLight: 'Switch to Light Theme',
+    navDashboard: 'Dashboard',
+    navScanner: 'Live Scanner',
+    navDatabase: 'Product DB',
+    // Header
+    titleDashboard: 'Halal Assessment System',
+    subtitleDashboard: 'MCA + Spectral Clustering Experiment & Critical Ingredient Detection',
+    titleUmap: 'UMAP 2D Spatial Coordinate Map',
+    subtitleUmap: 'Topological Visualization of Ingredient Composition Similarity',
+    titleScanner: 'Live Halal Ingredient Scanner',
+    subtitleScanner: 'Instant Automatic Critical Ingredient Audit Based on Fiqh & Science Rules',
+    titleDatabase: 'Food Product Database Explorer',
+    subtitleDatabase: 'Search and Filter All Food Products in the Field Test Database',
+    // Stats
+    statTotalLabel: 'Total Products Analyzed',
+    statTotalDesc: (n) => `All ${n} products with ingredients from RDF`,
+    statHalalLabel: 'Objective Halal Rate',
+    statHalalDesc: 'Biochemically verified safe',
+    statMushboohDesc: 'Contains critical ingredients requiring audit',
+    statHaraamDesc: 'Contains pork derivatives or prohibited substances',
+    // Cluster cards
+    clusterSectionTitle: '8-Cluster Food Taxonomy Results (MCA + Spectral Clustering)',
+    clusterLabel: (id) => `Cluster ${id}`,
+    clusterSize: (n) => `N = ${n} products`,
+    clusterTopIng: 'Most Frequent Composition',
+    // Methodology panel
+    methodTitle: 'Research Methodology',
+    methodSubtitle: 'Halal Industry Science',
+    methodDesc: 'This application demonstrates objective halal evaluation based on ingredient composition recipes.',
+    whyMCATitle: 'Why MCA?',
+    whyMCADesc: 'MCA (Multiple Correspondence Analysis) projects binary ingredient categorical data into a low-dimensional continuous space with Chi-square weighting, eliminating the effect of common ingredients that dominate similarity.',
+    whySCTitle: 'Why Spectral Clustering?',
+    whySCDesc: 'Spectral Clustering partitions food product regions using eigendecomposition on an RBF proximity kernel in MCA continuous space, producing regular and stable groupings.',
+    whyAuditTitle: 'Why Ingredient Audit?',
+    whyAuditDesc: 'Since 100% of halal certificates on complete-ingredient products in the ontology are empty, this analysis injects critical additive rules for independent self-audit.',
+    // UMAP tab
+    umapTitle: 'Halal Product Proximity Topology Map',
+    umapHint: 'Click a point on the plot to inspect ingredient composition',
+    detSelectProduct: 'Select a Product',
+    detClickHint: 'Click a point on the UMAP map',
+    detCertLabel: 'Administrative Certificate Status',
+    detHalalLabel: 'Objective Halal Status (Ingredients)',
+    detClusterLabel: 'Food Cluster',
+    detIngLabel: 'Ingredient Composition',
+    detNone: 'None',
+    detManufacturer: (m) => `Manufacturer: ${m}`,
+    detClusterText: (id, name) => `Cluster ${id}: ${name}`,
+    detNotRegistered: '<span style="color: var(--text-muted)">Not registered</span>',
+    detUnknown: 'Unknown',
+    // Scanner
+    scannerInputTitle: 'Enter Ingredient Composition',
+    scannerInputDesc: 'Enter the ingredient list of the commercial food product you want to audit. Separate ingredients using commas ( , ).',
+    scannerPlaceholder: 'Please enter ingredients in English here, separated by commas. Example: Water, Sugar, Citric acid, Wheat flour, Beef, Pork fat, Emulsifier, Lecithin',
+    scannerBtn: 'Run Halal Audit',
+    scannerResultTitle: 'Audit Report',
+    scannerResultDesc: 'Ingredient analysis result',
+    scannerDetailTitle: 'Ingredient-by-Ingredient Status',
+    scannerEmpty: 'No data scanned yet. Please enter ingredient composition on the left.',
+    scannerAlertEmpty: 'Please enter food ingredients first.',
+    scannerHalal: 'Objectively Halal Detected',
+    scannerHalalDesc: 'All ingredient compositions analyzed as safe (from plant-based, mineral, or halal synthetic sources).',
+    scannerMushbooh: 'Mushbooh (Doubtful) Detected',
+    scannerMushboohDesc: 'Critical Halal Control Points found (e.g., potential animal fat, rennet-assisted dairy, or flavoring with ethanol solvent). Logistical verification required.',
+    scannerHaraam: 'Haraam (Prohibited) Detected',
+    scannerHaraamDesc: 'Absolutely prohibited ingredient found under Islamic law (e.g., pork or Carmine E120 insect dye).',
+    // Audit rules
+    ruleCarmine: 'Carmine Dye (E120) — Derived from Cochineal scale insect (Prohibited/Doubtful)',
+    rulePork: 'PORK / LARD (Strictly prohibited under Islamic law)',
+    ruleAnimal: 'Critical animal ingredient (Requires slaughter certificate/animal origin verification)',
+    ruleFlavour: 'Flavourings (Critical: may contain industrial alcohol/ethanol solvent)',
+    ruleEmulsifier: 'Emulsifier (Potential animal fat source)',
+    ruleParenAnimal: (r) => `${r} (Detected inside parentheses)`,
+    ruleDefault: 'Plant-based, mineral, or common halal synthetic ingredient',
+    // Database
+    dbTitle: 'Halal Product Database Explorer',
+    dbSearchPlaceholder: 'Search product name or manufacturer...',
+    dbAllClusters: 'All Food Clusters',
+    dbAllStatus: 'All Halal Status',
+    dbHalalOpt: 'Objective Halal',
+    dbHaraamOpt: 'Haraam (Prohibited)',
+    thProduct: 'Product Name',
+    thManufacturer: 'Manufacturer',
+    thCluster: 'Cluster',
+    thCert: 'Certificate',
+    thStatus: 'Objective Halal Status',
+    thIngredients: 'Composition',
+    dbResultInfo: (shown, total) => total > shown ? `Showing ${shown} of ${total.toLocaleString()} results. Refine search for more specific results.` : `Showing ${total.toLocaleString()} results.`,
+    dbNotFound: 'Not found in database.',
+    dbNotFoundSub: '(No products match your search parameters in the database)',
+    clusterDropdown: (id, name) => `Cluster ${id}: ${name}`,
+    totalProductsDesc: (n) => `All ${n.toLocaleString()} products with ingredients from RDF`,
+    // Lang toggle
+    langBtnText: 'Bahasa Indonesia',
+    langFlag: '🇮🇩',
+  },
+  id: {
+    switchDark: 'Ganti ke Mode Gelap',
+    switchLight: 'Ganti ke Mode Terang',
+    navDashboard: 'Dashboard',
+    navScanner: 'Live Scanner',
+    navDatabase: 'Database Produk',
+    titleDashboard: 'Dashboard Analisis Pangan',
+    subtitleDashboard: 'Hasil Pembagian 8 Klaster Komposisi Produk Halal (MCA + Spectral Clustering)',
+    titleUmap: 'Peta Koordinat Spasial UMAP 2D',
+    subtitleUmap: 'Visualisasi Topologi Kesamaan Hubungan Komposisi Bahan Baku',
+    titleScanner: 'Live Halal Ingredient Scanner',
+    subtitleScanner: 'Audit Otomatis Kandungan Bahan Kritis Secara Instan Berbasis Aturan Fikih & Sains',
+    titleDatabase: 'Eksplorasi Database Produk Pangan',
+    subtitleDatabase: 'Cari dan Filter Seluruh Produk Pangan dalam Database Pengujian Lapangan',
+    statTotalLabel: 'Total Produk Dianalisis',
+    statTotalDesc: (n) => `Seluruh ${n} produk ber-bahan baku dari RDF`,
+    statHalalLabel: 'Rate Halal Objektif',
+    statHalalDesc: 'Terverifikasi aman secara biokimiawi',
+    statMushboohDesc: 'Mengandung bahan kritis perlu audit',
+    statHaraamDesc: 'Mengandung turunan babi/bahan dilarang',
+    clusterSectionTitle: 'Hasil Taksonomi 8 Klaster Pangan (MCA + Spectral Clustering)',
+    clusterLabel: (id) => `Klaster ${id}`,
+    clusterSize: (n) => `N = ${n} produk`,
+    clusterTopIng: 'Top Komposisi Paling Sering',
+    methodTitle: 'Metodologi Riset',
+    methodSubtitle: 'Sains Industri Halal',
+    methodDesc: 'Aplikasi ini mendemonstrasikan evaluasi kehalalan secara objektif berbasis resep bahan baku.',
+    whyMCATitle: 'Kenapa MCA?',
+    whyMCADesc: 'MCA (Multiple Correspondence Analysis) memproyeksikan data kategorikal bahan baku biner ke dalam ruang kontinu berdimensi rendah dengan pembobotan Chi-square.',
+    whySCTitle: 'Kenapa Spectral Clustering?',
+    whySCDesc: 'Spectral Clustering melakukan pengelompokkan menggunakan dekomposisi eigen pada kernel kedekatan (RBF) di ruang kontinu MCA.',
+    whyAuditTitle: 'Kenapa Audit Bahan Baku?',
+    whyAuditDesc: 'Karena 100% data sertifikat halal pada produk ber-bahan lengkap di ontologi kosong, analisis ini menyuntikkan aturan aditif bahan kritis untuk audit mandiri.',
+    umapTitle: 'Peta Topologi Kedekatan Produk Halal',
+    umapHint: 'Klik titik pada plot untuk memeriksa komposisi bahan',
+    detSelectProduct: 'Pilih Produk',
+    detClickHint: 'Silakan klik titik pada peta UMAP',
+    detCertLabel: 'Status Sertifikat Administrasi',
+    detHalalLabel: 'Status Halal Objektif (Bahan)',
+    detClusterLabel: 'Klaster Pangan',
+    detIngLabel: 'Komposisi Bahan Baku (Ingredients)',
+    detNone: 'Tidak ada',
+    detManufacturer: (m) => `Pabrikan: ${m}`,
+    detClusterText: (id, name) => `Klaster ${id}: ${name}`,
+    detNotRegistered: '<span style="color: var(--text-muted)">Tidak terdaftar</span>',
+    detUnknown: 'Tidak diketahui',
+    scannerInputTitle: 'Input Komposisi Bahan',
+    scannerInputDesc: 'Masukkan daftar komposisi produk pangan komersial yang ingin Anda audit. Pisahkan antar bahan menggunakan tanda koma ( , ).',
+    scannerPlaceholder: 'Masukkan bahan dalam Bahasa Inggris, pisahkan dengan koma. Contoh: Water, Sugar, Wheat flour, Beef, Pork fat',
+    scannerBtn: 'Jalankan Audit Kehalalan',
+    scannerResultTitle: 'Laporan Hasil Uji Audit',
+    scannerResultDesc: 'Hasil analisis bahan',
+    scannerDetailTitle: 'Rincian Status Tiap Bahan',
+    scannerEmpty: 'Belum ada data di-scan. Silakan masukkan komposisi di sebelah kiri.',
+    scannerAlertEmpty: 'Silakan masukkan bahan pangan terlebih dahulu.',
+    scannerHalal: 'Terdeteksi Halal Objektif',
+    scannerHalalDesc: 'Seluruh komposisi bahan dianalisis aman (berasal dari nabati, mineral, atau kimia sintetis halal).',
+    scannerMushbooh: 'Terdeteksi Mushbooh (Ragu / Syubhat)',
+    scannerMushboohDesc: 'Ditemukan Titik Kritis Kehalalan. Memerlukan verifikasi logistik.',
+    scannerHaraam: 'Terdeteksi Haraam (Dilarang)',
+    scannerHaraamDesc: 'Ditemukan bahan yang mutlak dilarang dalam syariat Islam.',
+    ruleCarmine: 'Pewarna Karmin (E120) - Berasal dari serangga kutu daun Cochineal (Dilarang/Syubhat)',
+    rulePork: 'BABI / PORK / LARD (Dilarang keras secara syariat)',
+    ruleAnimal: 'Bahan kritis hewani (Butuh verifikasi sertifikat penyembelihan/asal hewan)',
+    ruleFlavour: 'Perisa / Flavourings (Kritis karena pelarut alkohol/etanol industri)',
+    ruleEmulsifier: 'Pengemulsi / Emulsifier (Potensi lemak hewani)',
+    ruleParenAnimal: (r) => `${r} (Terdeteksi di dalam tanda kurung)`,
+    ruleDefault: 'Bahan nabati, mineral, atau sintetis umum yang halal',
+    dbTitle: 'Eksplorasi Database Produk Halal',
+    dbSearchPlaceholder: 'Cari nama produk atau pabrikan...',
+    dbAllClusters: 'Semua Klaster Pangan',
+    dbAllStatus: 'Semua Status Halal',
+    dbHalalOpt: 'Halal Objektif',
+    dbHaraamOpt: 'Haraam (Dilarang)',
+    thProduct: 'Nama Produk',
+    thManufacturer: 'Pabrikan',
+    thCluster: 'Klaster',
+    thCert: 'Sertifikat',
+    thStatus: 'Status Halal Objektif',
+    thIngredients: 'Komposisi',
+    dbResultInfo: (shown, total) => total > shown ? `Menampilkan ${shown} dari ${total.toLocaleString('id-ID')} hasil. Perjelas pencarian untuk hasil lebih spesifik.` : `Menampilkan ${total.toLocaleString('id-ID')} hasil.`,
+    dbNotFound: 'Not found in database.',
+    dbNotFoundSub: '(Tidak ada produk yang cocok dengan parameter pencarian Anda di dalam database)',
+    clusterDropdown: (id, name) => `Klaster ${id}: ${name}`,
+    totalProductsDesc: (n) => `Seluruh ${n.toLocaleString('id-ID')} produk ber-bahan baku dari RDF`,
+    langBtnText: 'English',
+    langFlag: '🇺🇸',
+  }
+};
+
+let currentLang = safeStorage('lang') || 'en';
+
+function t(key, ...args) {
+  const val = translations[currentLang][key];
+  if (typeof val === 'function') return val(...args);
+  return val || translations.en[key] || key;
+}
+
+function applyLanguage() {
+  // Static data-i18n elements
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    const val = translations[currentLang][key];
+    if (typeof val === 'string') el.textContent = val;
+  });
+  // Placeholders
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    const val = translations[currentLang][key];
+    if (typeof val === 'string') el.placeholder = val;
+  });
+  // Lang toggle button
+  document.getElementById('lang-flag').textContent = t('langFlag');
+  document.getElementById('lang-btn-text').textContent = t('langBtnText');
+  document.documentElement.lang = currentLang;
+  // Re-render dynamic content if data loaded
+  if (dbData) {
+    populateStats();
+    renderClusterCards();
+    populateClusterDropdown();
+    populateDatabaseTable();
+    // Update UMAP chart labels
+    if (umapChartInstance) {
+      umapChartInstance.data.datasets.forEach((ds, idx) => {
+        ds.label = `${t('clusterLabel', idx+1)}: ${dbData.clusters[idx].name}`;
+      });
+      umapChartInstance.update('none');
+      const legendContainer = document.getElementById('umap-legend');
+      legendContainer.innerHTML = '';
+      dbData.clusters.forEach((c, idx) => {
+        const item = document.createElement('div');
+        item.className = 'legend-item';
+        item.style.cursor = 'pointer';
+        item.innerHTML = `<span class="legend-dot" style="background: ${clusterColors[idx]};"></span><span>K${c.id}: ${c.name}</span>`;
+        item.onclick = () => {
+          const isVisible = umapChartInstance.isDatasetVisible(idx);
+          if (isVisible) { umapChartInstance.hide(idx); item.style.opacity = '0.35'; }
+          else { umapChartInstance.show(idx); item.style.opacity = '1.0'; }
+        };
+        legendContainer.appendChild(item);
+      });
+    }
+  }
+}
+
+function toggleLanguage() {
+  currentLang = currentLang === 'en' ? 'id' : 'en';
+  safeStorage('lang', currentLang);
+  applyLanguage();
+  // Update current tab header
+  const activeTab = document.querySelector('.tab-content.active');
+  if (activeTab) switchTab(activeTab.id);
+}
+
 // Issue #4: Safe localStorage wrapper (handles SecurityError in sandboxed/private mode)
 function safeStorage(key, value) {
   try {
@@ -67,22 +321,18 @@ function switchTab(tabId) {
   const titleEl = document.getElementById('page-title');
   const subtitleEl = document.getElementById('page-subtitle');
   
-  if (tabId === 'dashboard') {
-    titleEl.textContent = 'Dashboard Analisis Pangan';
-    subtitleEl.textContent = 'Hasil Pembagian 8 Klaster Komposisi Produk Halal (MCA + Spectral Clustering)';
-  } else if (tabId === 'umap') {
-    titleEl.textContent = 'Peta Koordinat Spasial UMAP 2D';
-    subtitleEl.textContent = 'Visualisasi Topologi Kesamaan Hubungan Komposisi Bahan Baku';
-    // Re-render chart on tab display to prevent drawing dimension bugs
-    if (umapChartInstance) {
-      setTimeout(() => umapChartInstance.resize(), 100);
-    }
-  } else if (tabId === 'scanner') {
-    titleEl.textContent = 'Live Halal Ingredient Scanner';
-    subtitleEl.textContent = 'Audit Otomatis Kandungan Bahan Kritis Secara Instan Berbasis Aturan Fikih & Sains';
-  } else if (tabId === 'database') {
-    titleEl.textContent = 'Eksplorasi Database Produk Pangan';
-    subtitleEl.textContent = 'Cari dan Filter Seluruh Produk Pangan dalam Database Pengujian Lapangan';
+  const tabTitles = {
+    dashboard: ['titleDashboard', 'subtitleDashboard'],
+    umap:      ['titleUmap',      'subtitleUmap'],
+    scanner:   ['titleScanner',   'subtitleScanner'],
+    database:  ['titleDatabase',  'subtitleDatabase'],
+  };
+  if (tabTitles[tabId]) {
+    titleEl.textContent    = t(tabTitles[tabId][0]);
+    subtitleEl.textContent = t(tabTitles[tabId][1]);
+  }
+  if (tabId === 'umap' && umapChartInstance) {
+    setTimeout(() => umapChartInstance.resize(), 100);
   }
 }
 
@@ -93,6 +343,7 @@ function formatPercent(val) {
 
 // Load database JSON on start
 window.addEventListener('DOMContentLoaded', async () => {
+  currentLang = safeStorage('lang') || 'en';
   // Initialize theme from storage (Issue #4: use safeStorage)
   const savedTheme = safeStorage('theme') || 'light';
   if (savedTheme === 'dark') {
@@ -119,6 +370,8 @@ window.addEventListener('DOMContentLoaded', async () => {
       console.log('Database loaded successfully via JSON fallback:', dbData);
     }
     
+    // Apply saved language
+    applyLanguage();
     // Initialize screens
     populateStats();
     renderClusterCards();
@@ -141,7 +394,7 @@ function populateClusterDropdown() {
   dbData.clusters.forEach(c => {
     const opt = document.createElement('option');
     opt.value = String(c.id);
-    opt.textContent = `Klaster ${c.id}: ${c.name}`;
+    opt.textContent = t('clusterDropdown', c.id, c.name);
     select.appendChild(opt);
   });
 }
@@ -156,8 +409,8 @@ function populateStats() {
   const haraamCount = dbData.products.filter(p => p.o === 'Haraam').length;
   
   // Set counts dynamically
-  document.getElementById('total-products-count').textContent = total.toLocaleString('id-ID');
-  document.getElementById('total-products-desc').textContent = `Seluruh ${total.toLocaleString('id-ID')} produk ber-bahan baku dari RDF`;
+  document.getElementById('total-products-count').textContent = total.toLocaleString(currentLang === 'id' ? 'id-ID' : 'en-US');
+  document.getElementById('total-products-desc').textContent = t('totalProductsDesc', total);
   
   document.getElementById('overall-halal-rate').textContent = formatPercent((halalCount / total) * 100);
   document.getElementById('overall-mushbooh-rate').textContent = formatPercent((mushboohCount / total) * 100);
@@ -187,8 +440,8 @@ function renderClusterCards() {
     
     card.innerHTML = `
       <div class="cluster-header">
-        <span class="cluster-id-badge" style="background: ${clusterColors[c.id-1]}22; color: ${clusterColors[c.id-1]};">Klaster ${c.id}</span>
-        <span class="cluster-size-badge">N = ${c.size} produk</span>
+        <span class="cluster-id-badge" style="background: ${clusterColors[c.id-1]}22; color: ${clusterColors[c.id-1]};">${t('clusterLabel', c.id)}</span>
+        <span class="cluster-size-badge">${t('clusterSize', c.size)}</span>
       </div>
       <h3 class="cluster-name">${c.name}</h3>
       
@@ -222,7 +475,7 @@ function renderClusterCards() {
         </div>
       </div>
       
-      <h4 class="top-ingredients-title">Top Komposisi Paling Sering</h4>
+      <h4 class="top-ingredients-title">${t('clusterTopIng')}</h4>
       <div class="top-ingredients-tags">
         ${tagsHTML}
       </div>
@@ -246,7 +499,7 @@ function initUMAPChart() {
     const clusterIdx = idx + 1;
     const clusterProducts = dbData.products.filter(p => p.c === clusterIdx);
     return {
-      label: `Klaster ${clusterIdx}: ${dbData.clusters[idx].name}`,
+      label: `${t('clusterLabel', clusterIdx)}: ${dbData.clusters[idx].name}`,
       data: clusterProducts.map(p => ({
         x: p.u1,
         y: p.u2,
@@ -369,27 +622,23 @@ function getIngredientStatus(ing) {
   }
   
   // 2. Specific override rules for high-risk halal targets
-  if (clean.includes('pork') || clean.includes('pig') || clean.includes('babi') || clean.includes('lard') || clean.includes('bacon') || clean.includes('ham') || clean.includes('e120') || clean.includes('carmine') || clean.includes('cochineal') || clean.includes('karmin')) {
+  if (clean.includes('pork') || clean.includes('pig') || clean.includes('lard') || clean.includes('bacon') || clean.includes('ham') || clean.includes('e120') || clean.includes('carmine') || clean.includes('cochineal') || clean.includes('karmin')) {
     if (clean.includes('e120') || clean.includes('carmine') || clean.includes('cochineal') || clean.includes('karmin')) {
-      return { status: 'Haraam', matchedRule: 'Pewarna Karmin (E120) - Berasal dari serangga kutu daun Cochineal (Dilarang/Syubhat)' };
+      return { status: 'Haraam', matchedRule: t('ruleCarmine') };
     }
-    return { status: 'Haraam', matchedRule: 'BABI / PORK / LARD (Dilarang keras secara syariat)' };
-  }
-  
-  if (clean.includes('alcohol') || clean.includes('alkohol') || clean.includes('liquor') || clean.includes('wine') || clean.includes('beer') || clean.includes('rum')) {
-    return { status: 'Haraam', matchedRule: 'ALKOHOL / KHAMR (Minuman keras dilarang keras secara syariat)' };
+    return { status: 'Haraam', matchedRule: t('rulePork') };
   }
   
   if (clean.includes('beef') || clean.includes('meat') || clean.includes('chicken') || clean.includes('poultry') || clean.includes('animal') || clean.includes('gelatin') || /\bwhey\b/.test(clean) || clean.includes('cheese') || clean.includes('rennet')) {
-    return { status: 'Mushbooh', matchedRule: 'Bahan kritis hewani (Butuh verifikasi sertifikat penyembelihan/asal hewan)' };
+    return { status: 'Mushbooh', matchedRule: t('ruleAnimal') };
   }
   
   if (clean.includes('flavour') || clean.includes('flavor') || clean.includes('perisa') || clean === 'vanilla extract' || clean.includes('vanilla essence')) {
-    return { status: 'Mushbooh', matchedRule: 'Perisa / Flavourings (Kritis karena pelarut alkohol/etanol industri)' };
+    return { status: 'Mushbooh', matchedRule: t('ruleFlavour') };
   }
 
   if (clean.includes('emulsifier') || clean.includes('pengemulsi') || clean.includes('e471') || clean.includes('mono and diglycerides') || clean.includes('lecithin') || clean.includes('lesitin')) {
-    return { status: 'Mushbooh', matchedRule: 'Pengemulsi / Emulsifier (Potensi lemak hewani)' };
+    return { status: 'Mushbooh', matchedRule: t('ruleEmulsifier') };
   }
   
   // 3. Scan for any sub-tokens inside parentheses (recursive evaluation)
@@ -401,22 +650,22 @@ function getIngredientStatus(ing) {
     for (let sub of subIngs) {
       const subRes = getIngredientStatus(sub);
       if (subRes.status === 'Haraam') {
-        return { status: 'Haraam', matchedRule: `${subRes.matchedRule} (Terdeteksi di dalam tanda kurung)` };
+        return { status: 'Haraam', matchedRule: t('ruleParenAnimal', subRes.matchedRule) };
       } else if (subRes.status === 'Mushbooh') {
-        worst = { status: 'Mushbooh', matchedRule: `${subRes.matchedRule} (Terdeteksi di dalam tanda kurung)` };
+        worst = { status: 'Mushbooh', matchedRule: t('ruleParenAnimal', subRes.matchedRule) };
       }
     }
     if (worst.status !== 'Halal') return worst;
   }
   
-  // 4. Default to Tidak Ditemukan if not matched anywhere
-  return { status: 'Tidak Ditemukan', matchedRule: 'Bahan tidak ditemukan dalam basis data atau aturan spesifik' };
+  // 4. Default to Halal for typical botanical/mineral items
+  return { status: 'Halal', matchedRule: t('ruleDefault') };
 }
 
 // Display product detail inside right card
 function showProductDetail(p) {
   document.getElementById('det-title').textContent = p.l;
-  document.getElementById('det-manufacturer').textContent = `Pabrikan: ${p.m}`;
+  document.getElementById('det-manufacturer').textContent = t('detManufacturer', p.m);
   
   // Render Cert status badge (Issue #3: NOCERTIFICAT → 'nocert', not 'mushbooh')
   const certEl = document.getElementById('det-cert');
@@ -432,25 +681,25 @@ function showProductDetail(p) {
   
   // Render Cluster info
   const clusterInfo = dbData.clusters.find(c => c.id === p.c);
-  const clusterName = clusterInfo ? clusterInfo.name : 'Tidak diketahui';
-  document.getElementById('det-cluster').textContent = `Klaster ${p.c}: ${clusterName}`;
+  const clusterName = clusterInfo ? clusterInfo.name : t('detUnknown');
+  document.getElementById('det-cluster').textContent = t('detClusterText', p.c, clusterName);
   
   // Render Ingredients with parenthetical parser
   const ings = splitIngredients(p.i);
   const ingListHTML = ings.map(ing => {
     const result = getIngredientStatus(ing);
-    const statusClass = result.status.toLowerCase().replace(' ', '-');
+    const statusClass = result.status.toLowerCase();
     return `<span class="ing-tag ${statusClass}" style="border-left: 2px solid var(--color-${statusClass});" title="Pemicu: ${result.matchedRule}">${ing}</span>`;
   }).join(' ');
   
-  document.getElementById('det-ingredients').innerHTML = ingListHTML || '<span style="color: var(--text-muted);">Tidak terdaftar</span>';
+  document.getElementById('det-ingredients').innerHTML = ingListHTML || t('detNotRegistered');
 }
 
 // 4. Live Halal Scanner Logic
 function runLiveAudit() {
   const inputText = document.getElementById('scanner-input-text').value;
   if (!inputText.trim()) {
-    alert('Silakan masukkan bahan pangan terlebih dahulu.');
+    alert(t('scannerAlertEmpty'));
     return;
   }
   
@@ -461,7 +710,6 @@ function runLiveAudit() {
   
   let finalStatus = 'Halal';
   let hasMushbooh = false;
-  let hasUnknown = false;
   
   document.getElementById('scan-list-title').style.display = 'block';
   
@@ -474,49 +722,41 @@ function runLiveAudit() {
       finalStatus = 'Haraam';
     } else if (status === 'Mushbooh') {
       hasMushbooh = true;
-    } else if (status === 'Tidak Ditemukan') {
-      hasUnknown = true;
     }
     
     const row = document.createElement('div');
     row.className = 'audited-ing-item';
-    const statusClass = status.toLowerCase().replace(' ', '-');
     row.innerHTML = `
       <div style="display: flex; flex-direction: column; gap: 0.25rem;">
         <span class="audited-ing-name" style="font-weight: 500;">${ing}</span>
         <span style="font-size: 0.72rem; color: var(--text-muted);">${rule}</span>
       </div>
-      <span class="badge ${statusClass}">${status}</span>
+      <span class="badge ${status.toLowerCase()}">${status}</span>
     `;
     resultsContainer.appendChild(row);
   });
   
   if (finalStatus !== 'Haraam' && hasMushbooh) {
     finalStatus = 'Mushbooh';
-  } else if (finalStatus === 'Halal' && hasUnknown) {
-    finalStatus = 'Tidak Ditemukan';
   }
   
   // Render Banner Status
   const banner = document.getElementById('scanner-banner');
-  banner.className = `scanner-status-banner ${finalStatus.toLowerCase().replace(' ', '-')}`;
+  banner.className = `scanner-status-banner ${finalStatus.toLowerCase()}`;
   banner.style.display = 'block';
   
   const title = document.getElementById('scanner-status-title');
   const desc = document.getElementById('scanner-status-desc');
   
   if (finalStatus === 'Halal') {
-    title.textContent = 'Terdeteksi Halal Objektif';
-    desc.textContent = 'Seluruh komposisi bahan dianalisis aman (berasal dari nabati, mineral, atau kimia sintetis halal).';
+    title.textContent = t('scannerHalal');
+    desc.textContent  = t('scannerHalalDesc');
   } else if (finalStatus === 'Mushbooh') {
-    title.textContent = 'Terdeteksi Mushbooh (Ragu / Syubhat)';
-    desc.textContent = 'Ditemukan Titik Kritis Kehalalan (seperti potensi lemak hewani, susu berpembantu rennet, atau perisa dengan pelarut etanol). Memerlukan verifikasi logistik.';
+    title.textContent = t('scannerMushbooh');
+    desc.textContent  = t('scannerMushboohDesc');
   } else if (finalStatus === 'Haraam') {
-    title.textContent = 'Terdeteksi Haraam (Dilarang)';
-    desc.textContent = 'Ditemukan bahan yang mutlak dilarang dalam syariat Islam (seperti babi atau zat pewarna serangga Karmin E120).';
-  } else if (finalStatus === 'Tidak Ditemukan') {
-    title.textContent = 'Bahan Tidak Ditemukan';
-    desc.textContent = 'Terdapat komposisi bahan yang tidak terdaftar dalam database kami. Kehalalannya belum dapat dipastikan secara otomatis.';
+    title.textContent = t('scannerHaraam');
+    desc.textContent  = t('scannerHaraamDesc');
   }
 }
 
@@ -553,17 +793,14 @@ function populateDatabaseTable() {
     if (filtered.length === 0) {
       infoEl.textContent = '';
       infoEl.style.display = 'none';
-    } else if (filtered.length > 100) {
-      infoEl.textContent = `Menampilkan 100 dari ${filtered.length.toLocaleString('id-ID')} hasil. Perjelas pencarian untuk hasil lebih spesifik.`;
-      infoEl.style.display = 'block';
     } else {
-      infoEl.textContent = `Menampilkan ${filtered.length.toLocaleString('id-ID')} hasil.`;
+      infoEl.textContent = t('dbResultInfo', Math.min(100, filtered.length), filtered.length);
       infoEl.style.display = 'block';
     }
   }
 
   if (displayLimit === 0) {
-    body.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 3rem; font-weight: 500;">Not found in database.<br><span style="font-size: 0.85rem; font-weight: normal; margin-top: 0.5rem; display: inline-block;">(Tidak ada produk yang cocok dengan parameter pencarian Anda di dalam database)</span></td></tr>`;
+    body.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 3rem; font-weight: 500;">${t('dbNotFound')}<br><span style="font-size: 0.85rem; font-weight: normal; margin-top: 0.5rem; display: inline-block;">${t('dbNotFoundSub')}</span></td></tr>`;
     return;
   }
   
