@@ -7,7 +7,9 @@ from sklearn.metrics import (
     davies_bouldin_score,
     calinski_harabasz_score,
     normalized_mutual_info_score,
-    adjusted_mutual_info_score
+    adjusted_mutual_info_score,
+    adjusted_rand_score,
+    pairwise_distances
 )
 
 def cramers_v(contingency_table) -> float:
@@ -61,6 +63,50 @@ def calculate_graph_conductance(A_sym, labels: np.ndarray, n_clusters: int = 8) 
         conductances.append(cond_c)
         
     return np.mean(conductances)
+
+def calculate_graph_modularity(A_sym, labels: np.ndarray) -> float:
+    """
+    Menghitung Newman-Girvan Modularity (Q_mod) terhadap model null konfigurasi derajat graf (bebas-label).
+    """
+    W_csr = A_sym.tocsr()
+    degrees = np.array(W_csr.sum(axis=1)).flatten()
+    two_m = float(degrees.sum())
+    if two_m <= 0:
+        return 0.0
+    Q = 0.0
+    for cid in np.unique(labels):
+        if cid < 0:
+            continue
+        mask = (labels == cid)
+        e_cc = float(W_csr[mask][:, mask].sum()) / two_m
+        a_c = float(degrees[mask].sum()) / two_m
+        Q += (e_cc - (a_c ** 2))
+    return float(Q)
+
+def calculate_original_space_silhouettes(X_bin_num: np.ndarray, labels: np.ndarray, sample_size: int = 3000) -> tuple:
+    """
+    Menghitung Silhouette Score di ruang resep biner asli (Jaccard & Chi-Square distance)
+    agar evaluasi internal tidak memihak geometri graf k-NN maupun ruang Euclidean MCA.
+    """
+    n = len(X_bin_num)
+    actual_sample_size = min(sample_size, n)
+    rng = np.random.RandomState(42)
+    sample_indices = rng.choice(n, size=actual_sample_size, replace=False)
+
+    X_sub_bool = X_bin_num[sample_indices].astype(bool)
+    lbl_sub = labels[sample_indices]
+
+    D_jaccard = pairwise_distances(X_sub_bool, metric='jaccard', n_jobs=-1)
+    sil_jaccard = float(silhouette_score(D_jaccard, lbl_sub, metric='precomputed'))
+
+    row_sums = np.maximum(1.0, X_bin_num.sum(axis=1, keepdims=True))
+    R_prof = X_bin_num / row_sums
+    col_masses = np.maximum(1e-8, R_prof.mean(axis=0, keepdims=True))
+    Chi2_sub = (R_prof[sample_indices] - col_masses) / np.sqrt(col_masses)
+    D_chi2 = pairwise_distances(Chi2_sub, metric='euclidean', n_jobs=-1)
+    sil_chi2 = float(silhouette_score(D_chi2, lbl_sub, metric='precomputed'))
+
+    return sil_jaccard, sil_chi2
 
 def calculate_euclidean_metrics(X: np.ndarray, labels: np.ndarray, sample_size: int = 3000) -> tuple:
     """

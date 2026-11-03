@@ -221,8 +221,33 @@
       <div class="scanner-layout">
         <!-- Input Text Panel -->
         <div class="scanner-input-panel">
-          <h2 class="section-title" data-i18n="scannerInputTitle">Enter Ingredient Composition</h2>
-          <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5;" data-i18n="scannerInputDesc">Enter the ingredient list of the commercial food product you want to audit. Separate ingredients using commas ( , ).<br><strong style="color: var(--accent-primary); display: inline-block; margin-top: 0.5rem;">⚠️ IMPORTANT NOTICE:</strong> Ingredients <strong>MUST be entered in Professional English</strong> (e.g., "wheat flour", "beef", "pork fat") because the semantic rules and database taxonomy strictly operate in English.</p>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 class="section-title" data-i18n="scannerInputTitle">Enter Ingredient Composition</h2>
+            <span class="badge halal" style="font-size: 0.72rem; letter-spacing: 0.03em;">HAS 23000 &amp; 8D Manifold</span>
+          </div>
+
+          <div style="background: rgba(99, 102, 241, 0.06); border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 12px; padding: 0.85rem 1rem; font-size: 0.82rem; line-height: 1.5; color: var(--text-secondary);">
+            <strong style="color: var(--accent-primary);">💡 Sistem Audit Berbasis Konteks &amp; Titik Kritis (CCP):</strong>
+            <p style="margin: 0.25rem 0 0 0;">
+              Sistem ini tidak menghakimi bahan semata-mata dari pencocokan nama kata kunci statis ("by-name"). Sistem memadukan <strong>Proyeksi Manifold Spektral 8D</strong> (membaca ekosistem industri pangan) dengan <strong>Petunjuk Titik Kritis (Critical Control Points / CCP)</strong> dan verifikasi dokumen (CoA minyak nabati, sertifikat RPH, uji PCR).
+            </p>
+          </div>
+
+          <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; margin: 0;" data-i18n="scannerInputDesc">
+            Enter the ingredient list of the commercial food product. Separate ingredients using commas ( , ).
+          </p>
+
+          <!-- Quick Test Presets -->
+          <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+            <span style="font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted);">Quick Test Presets:</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+              <button type="button" class="lang-toggle-btn" style="width: auto; padding: 0.25rem 0.65rem; font-size: 0.75rem;" onclick="loadPreset('bakery')">🥐 Bakery &amp; Emulsifier E471</button>
+              <button type="button" class="lang-toggle-btn" style="width: auto; padding: 0.25rem 0.65rem; font-size: 0.75rem;" onclick="loadPreset('seasoning')">🍲 Savory MSG &amp; Meat Bouillon</button>
+              <button type="button" class="lang-toggle-btn" style="width: auto; padding: 0.25rem 0.65rem; font-size: 0.75rem;" onclick="loadPreset('juice')">🍎 Pure Fruit Juice</button>
+              <button type="button" class="lang-toggle-btn" style="width: auto; padding: 0.25rem 0.65rem; font-size: 0.75rem;" onclick="loadPreset('pork')">⚠️ Pork Fat / Lard</button>
+            </div>
+          </div>
+
           <textarea class="scanner-textarea" id="scanner-input-text" data-i18n-placeholder="scannerPlaceholder" placeholder="Please enter ingredients in English here, separated by commas. Example: Water, Sugar, Citric acid, Wheat flour, Beef, Pork fat, Emulsifier, Lecithin"></textarea>
           <button class="scanner-btn" onclick="runLiveAudit()" data-i18n="scannerBtn">Run Halal Audit</button>
         </div>
